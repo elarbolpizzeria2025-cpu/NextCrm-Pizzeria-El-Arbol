@@ -914,6 +914,33 @@ export default function App() {
         }
         if (!cleaned.fritas) cleaned.fritas = [];
         if (!cleaned.milanesas) cleaned.milanesas = [];
+
+        // Recuperación puntual de gustos borrados accidentalmente:
+        // conserva cualquier gusto actual/personalizado y repone sólo los gustos base faltantes.
+        const currentGustos = cleaned.gustos || [];
+        const normalizedCurrentGustos = new Set(
+          currentGustos.map((it: MenuItem) => normalizePrintedMenuName(it.name || ''))
+        );
+        const missingDefaultGustos = (DEFAULT_MENU.gustos || []).filter(
+          (it: MenuItem) => !normalizedCurrentGustos.has(normalizePrintedMenuName(it.name || ''))
+        );
+
+        if (missingDefaultGustos.length > 0) {
+          cleaned.gustos = [...currentGustos, ...missingDefaultGustos];
+
+          // Persiste únicamente la categoría gustos restaurada sin modificar las demás categorías.
+          const rawWithRestoredGustos = {
+            ...raw,
+            gustos: cleaned.gustos
+          };
+          setDoc(
+            doc(db, 'artifacts', appId, 'public', 'data', 'config', 'menu'),
+            { data: rawWithRestoredGustos }
+          ).catch(err => console.error('No se pudieron restaurar los gustos faltantes:', err));
+        } else if (!cleaned.gustos) {
+          cleaned.gustos = [];
+        }
+
         setMenu(cleaned);
       } else {
         setMenu(DEFAULT_MENU);
