@@ -594,6 +594,26 @@ export default function App() {
   };
 
   const [menu, setMenu] = useState<Record<string, MenuItem[]>>(DEFAULT_MENU);
+
+  // Gustos visibles: mezcla los gustos guardados con los gustos base para que
+  // nunca desaparezcan de la selección aunque Firestore venga vacío/incompleto.
+  const visibleGustos = useMemo(() => {
+    const current = menu.gustos || [];
+    const merged = [...current];
+    const seen = new Set(
+      current.map((it: MenuItem) => normalizePrintedMenuName(it.name || ''))
+    );
+
+    (DEFAULT_TOPPINGS || []).forEach((it: MenuItem) => {
+      const key = normalizePrintedMenuName(it.name || '');
+      if (!seen.has(key)) {
+        merged.push(it);
+        seen.add(key);
+      }
+    });
+
+    return merged;
+  }, [menu.gustos]);
   const [editProductModal, setEditProductModal] = useState<{ 
     isOpen: boolean; 
     category: string; 
@@ -5899,7 +5919,7 @@ export default function App() {
             </div>
             <div className="p-6 bg-[#06020e] flex-1 overflow-y-auto no-scrollbar">
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-                {(menu.gustos || []).map(t => {
+                {visibleGustos.map(t => {
                   const sel = toppingModal.selectedToppings.some(x=>x.id===t.id);
                   return (
                       <button key={t.id} onClick={() => setToppingModal({...toppingModal, selectedToppings: sel ? toppingModal.selectedToppings.filter(x=>x.id!==t.id) : [...toppingModal.selectedToppings, t]})} className={`p-4 rounded-[20px] border-2 font-black uppercase text-[11px] transition-all flex flex-col items-center justify-center text-center ${sel ? 'bg-purple-600 border-purple-400 text-slate-950 font-black shadow-md shadow-purple-500/20' : 'bg-[#0d061c] border-purple-500/20 text-slate-300 hover:border-purple-500/40'}`}>
