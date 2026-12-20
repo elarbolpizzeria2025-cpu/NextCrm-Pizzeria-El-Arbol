@@ -58,7 +58,16 @@ export const DEFAULT_MENU: Record<string, MenuItem[]> = {
     { id: 't5', name: 'Tomate', price: 100 },
     { id: 't6', name: 'Huevo frito', price: 0 },
     { id: 't7', name: 'Roquefort', price: 0 },
-    { id: 't8', name: 'Champiñones', price: 0 }
+    { id: 't8', name: 'Champiñones', price: 0 },
+    { id: 't19', name: 'Cebolla caramelizada', price: 0 },
+    { id: 't20', name: 'Rúcula', price: 0 },
+    { id: 't21', name: 'Albahaca', price: 0 },
+    { id: 't22', name: 'Pepperoni', price: 0 },
+    { id: 't23', name: 'Pesto', price: 0 },
+    { id: 't24', name: 'Ananá', price: 0 },
+    { id: 't25', name: '4 Quesos', price: 0 },
+    { id: 't26', name: 'Cebolla caramelizada, roquefort y panceta', price: 200 },
+    { id: 't27', name: 'Cebolla caramelizada, roquefort y rúcula', price: 200 }
   ]
 };
 
