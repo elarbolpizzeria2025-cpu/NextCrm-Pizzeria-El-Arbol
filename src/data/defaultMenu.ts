@@ -30,13 +30,18 @@ export const DEFAULT_MENU: Record<string, MenuItem[]> = {
     { id: 's2', name: 'Sándwich caliente con muzzarella', price: 400 },
     { id: 's3', name: 'Sándwich napolitano', price: 420 }
   ],
-  fritas: [],
+  fritas: [
+    { id: 'fr1', name: 'Papas Fritas chica', price: 180 },
+    { id: 'fr2', name: 'Papas Fritas grande', price: 230 },
+    { id: 'fr3', name: 'Papas Fritas con cheddar y bacon', price: 350 }
+  ],
   milanesas: [],
   bebidas: [
     { id: 'b1', name: 'Refresco cola 600 ml', price: 110, desc: 'Botella 600 ml' },
     { id: 'b2', name: 'Refresco lima-limón 600 ml', price: 110, desc: 'Botella 600 ml' },
     { id: 'b3', name: 'Refresco cola 1.5 L', price: 185, desc: 'Botella 1.5 L' },
-    { id: 'b4', name: 'Agua mineral 600 ml', price: 80, desc: 'Con o sin gas' }
+    { id: 'b4', name: 'Agua mineral 600 ml', price: 80, desc: 'Con o sin gas' },
+    { id: 'b5', name: 'Cerveza Patricia', price: 270 }
   ],
   postres: [
     { id: 'pt1', name: 'Flan', price: 125 }
