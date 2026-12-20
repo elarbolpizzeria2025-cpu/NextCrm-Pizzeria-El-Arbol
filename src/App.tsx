@@ -913,7 +913,10 @@ export default function App() {
           cleaned.promos = DEFAULT_MENU.promos || [];
         }
         if (!cleaned.fritas) cleaned.fritas = [];
+        if (!cleaned.bebidas) cleaned.bebidas = [];
         if (!cleaned.milanesas) cleaned.milanesas = [];
+
+        let menuNeedsPersistence = false;
 
         // Recuperación puntual de gustos borrados accidentalmente:
         // conserva cualquier gusto actual/personalizado y repone sólo los gustos base faltantes.
@@ -927,18 +930,70 @@ export default function App() {
 
         if (missingDefaultGustos.length > 0) {
           cleaned.gustos = [...currentGustos, ...missingDefaultGustos];
+          menuNeedsPersistence = true;
+        } else if (!cleaned.gustos) {
+          cleaned.gustos = [];
+        }
 
-          // Persiste únicamente la categoría gustos restaurada sin modificar las demás categorías.
-          const rawWithRestoredGustos = {
+        // Productos solicitados: actualiza si ya existen y agrega sólo si faltan.
+        const ensureMenuProduct = (
+          category: string,
+          product: MenuItem,
+          aliases: string[]
+        ) => {
+          const list = cleaned[category] || [];
+          const normalizedAliases = aliases.map(normalizePrintedMenuName);
+          const index = list.findIndex(it => {
+            const n = normalizePrintedMenuName(it.name || '');
+            return normalizedAliases.some(alias => n === alias || n.includes(alias));
+          });
+
+          if (index >= 0) {
+            const current = list[index];
+            if (current.name !== product.name || Number(current.price) !== Number(product.price)) {
+              list[index] = { ...current, name: product.name, price: product.price };
+              menuNeedsPersistence = true;
+            }
+          } else {
+            list.push(product);
+            menuNeedsPersistence = true;
+          }
+
+          cleaned[category] = list;
+        };
+
+        ensureMenuProduct(
+          'bebidas',
+          { id: 'b5', name: 'Cerveza Patricia', price: 270 },
+          ['cerveza patricia', 'patricia']
+        );
+        ensureMenuProduct(
+          'fritas',
+          { id: 'fr1', name: 'Papas Fritas chica', price: 180 },
+          ['papas fritas chica', 'papas fritas chicas', 'papas chica']
+        );
+        ensureMenuProduct(
+          'fritas',
+          { id: 'fr2', name: 'Papas Fritas grande', price: 230 },
+          ['papas fritas grande', 'papas fritas grandes', 'papas grande']
+        );
+        ensureMenuProduct(
+          'fritas',
+          { id: 'fr3', name: 'Papas Fritas con cheddar y bacon', price: 350 },
+          ['papas fritas con cheddar y bacon', 'papas fritas cheddar y bacon', 'papas cheddar bacon']
+        );
+
+        if (menuNeedsPersistence) {
+          const rawWithRequestedMenuUpdates = {
             ...raw,
-            gustos: cleaned.gustos
+            gustos: cleaned.gustos,
+            fritas: cleaned.fritas,
+            bebidas: cleaned.bebidas
           };
           setDoc(
             doc(db, 'artifacts', appId, 'public', 'data', 'config', 'menu'),
-            { data: rawWithRestoredGustos }
-          ).catch(err => console.error('No se pudieron restaurar los gustos faltantes:', err));
-        } else if (!cleaned.gustos) {
-          cleaned.gustos = [];
+            { data: rawWithRequestedMenuUpdates }
+          ).catch(err => console.error('No se pudieron guardar los productos solicitados:', err));
         }
 
         setMenu(cleaned);
